@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丸カウントゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="top-info">
+            <div id="score-board">スコア: 0 / 0</div>
+            <div id="question-board">問題: 0 / 10</div>
+        </div>
+
+        <button id="start-button" onclick="startSession()">スタート</button>
+
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+
+        <p id="phase-message">スタートを押して始めよう</p>
+
+        <div id="game-area"></div>
+
+        <div id="answer-screen" class="hidden">
+            <input type="text" id="answer" placeholder="ここに数字" readonly>
+
+            <div id="keypad">
+                <button onclick="pressNumber('1')">1</button>
+                <button onclick="pressNumber('2')">2</button>
+                <button onclick="pressNumber('3')">3</button>
+
+                <button onclick="pressNumber('4')">4</button>
+                <button onclick="pressNumber('5')">5</button>
+                <button onclick="pressNumber('6')">6</button>
+
+                <button onclick="pressNumber('7')">7</button>
+                <button onclick="pressNumber('8')">8</button>
+                <button onclick="pressNumber('9')">9</button>
+
+                <button onclick="clearAnswer()">C</button>
+                <button onclick="pressNumber('0')">0</button>
+                <button onclick="checkAnswer()">OK</button>
+            </div>
+        </div>
+
+        <p id="result"></p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
