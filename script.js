@@ -13,10 +13,11 @@ let nextQuestionTimeout;
 let isAnswerTime = false;
 let gameRunning = false;
 
-const showTime = 9000;
-const answerTime = 7200;
-const countdownTime = 3;
+let showTime = 1800;
+let answerTime = 3000;
+let currentDifficulty = "normal";
 
+const countdownTime = 3;
 const circleSize = 26;
 const padding = 8;
 const minDistance = 32;
@@ -24,18 +25,57 @@ const minDistance = 32;
 function startSession() {
     clearAllTimers();
 
+    currentDifficulty = document.getElementById("difficulty-select").value;
+    applyDifficultySettings();
+
     score = 0;
     currentQuestion = 0;
     previousCount = 0;
     gameRunning = true;
     isAnswerTime = false;
 
+    document.getElementById("home-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+
     document.getElementById("result").textContent = "";
     document.getElementById("answer").value = "";
-    document.getElementById("start-button").disabled = true;
+    document.getElementById("after-game-menu").classList.add("hidden");
 
     updateScoreBoard();
+    updateCurrentDifficultyBoard();
     showCountdownScreen();
+}
+
+function goHome() {
+    clearAllTimers();
+
+    gameRunning = false;
+    isAnswerTime = false;
+
+    document.getElementById("game-screen").classList.add("hidden");
+    document.getElementById("home-screen").classList.remove("hidden");
+
+    document.getElementById("answer-screen").classList.add("hidden");
+    document.getElementById("game-area").classList.remove("hidden");
+    document.getElementById("phase-message").textContent = "";
+    document.getElementById("result").textContent = "";
+    document.getElementById("timer-bar").style.width = "0%";
+    document.getElementById("after-game-menu").classList.add("hidden");
+
+    updateHomeClearStatus();
+}
+
+function applyDifficultySettings() {
+    if (currentDifficulty === "easy") {
+        showTime = 2200;
+        answerTime = 4000;
+    } else if (currentDifficulty === "hard") {
+        showTime = 1300;
+        answerTime = 2200;
+    } else {
+        showTime = 1800;
+        answerTime = 3000;
+    }
 }
 
 function showCountdownScreen() {
@@ -103,10 +143,7 @@ function showCircleQuestion() {
 
     const maxCircles = getMaxCirclesByQuestion(currentQuestion);
 
-    // 前の問題より必ず増やす
     let minCircles = previousCount + 1;
-
-    // 念のため、下限が上限を超えたら下限を上限に合わせる
     if (minCircles > maxCircles) {
         minCircles = maxCircles;
     }
@@ -127,7 +164,6 @@ function showCircleQuestion() {
         gameArea.appendChild(circle);
     }
 
-    // 実際に置けた数を正解にし、次回の基準にもする
     correctCount = positions.length;
     previousCount = correctCount;
 
@@ -139,15 +175,24 @@ function showCircleQuestion() {
 }
 
 function getMaxCirclesByQuestion(questionNumber) {
-    if (questionNumber >= 1 && questionNumber <= 3) {
-        return 15;
-    } else if (questionNumber >= 4 && questionNumber <= 6) {
-        return 25;
-    } else if (questionNumber >= 7 && questionNumber <= 8) {
-        return 35;
-    } else {
-        return 45;
+    if (currentDifficulty === "easy") {
+        if (questionNumber >= 1 && questionNumber <= 3) return 10;
+        if (questionNumber >= 4 && questionNumber <= 6) return 16;
+        if (questionNumber >= 7 && questionNumber <= 8) return 22;
+        return 28;
     }
+
+    if (currentDifficulty === "hard") {
+        if (questionNumber >= 1 && questionNumber <= 3) return 18;
+        if (questionNumber >= 4 && questionNumber <= 6) return 28;
+        if (questionNumber >= 7 && questionNumber <= 8) return 38;
+        return 48;
+    }
+
+    if (questionNumber >= 1 && questionNumber <= 3) return 15;
+    if (questionNumber >= 4 && questionNumber <= 6) return 25;
+    if (questionNumber >= 7 && questionNumber <= 8) return 35;
+    return 45;
 }
 
 function randomInt(min, max) {
@@ -210,7 +255,7 @@ function switchToAnswerPhase() {
         if (!isAnswerTime) return;
 
         isAnswerTime = false;
-        document.getElementById("result").textContent = "時間切れ！正解は " + correctCount;
+        document.getElementById("result").textContent = "時間切れ！";
         document.getElementById("phase-message").textContent = "次の問題へ";
 
         nextQuestionTimeout = setTimeout(() => {
@@ -237,7 +282,7 @@ function checkAnswer() {
         score++;
         result.textContent = "正解！";
     } else {
-        result.textContent = "不正解！正解は " + correctCount;
+        result.textContent = `不正解！正解は ${correctCount}`;
     }
 
     updateScoreBoard();
@@ -252,7 +297,6 @@ function pressNumber(num) {
     if (!isAnswerTime) return;
 
     const answerInput = document.getElementById("answer");
-
     if (answerInput.value.length < 2) {
         answerInput.value += num;
     }
@@ -296,8 +340,45 @@ function startBar(duration) {
 }
 
 function updateScoreBoard() {
-    document.getElementById("score-board").textContent = `スコア: ${score} / ${currentQuestion}`;
+    document.getElementById("score-board").textContent = `正解数: ${score} / ${currentQuestion}`;
     document.getElementById("question-board").textContent = `問題: ${currentQuestion} / ${totalQuestions}`;
+}
+
+function updateCurrentDifficultyBoard() {
+    document.getElementById("current-difficulty-board").textContent =
+        `難易度: ${currentDifficulty.toUpperCase()}`;
+}
+
+function getClearKey(difficulty) {
+    return `circleGameCleared_${difficulty}`;
+}
+
+function isCleared(difficulty) {
+    return localStorage.getItem(getClearKey(difficulty)) === "true";
+}
+
+function setCleared(difficulty) {
+    localStorage.setItem(getClearKey(difficulty), "true");
+}
+
+function updateHomeClearStatus() {
+    setClearStatusText("easy-clear-status", "EASY", isCleared("easy"));
+    setClearStatusText("normal-clear-status", "NORMAL", isCleared("normal"));
+    setClearStatusText("hard-clear-status", "HARD", isCleared("hard"));
+}
+
+function setClearStatusText(elementId, label, cleared) {
+    const element = document.getElementById(elementId);
+
+    if (cleared) {
+        element.textContent = `✅ ${label}: クリア済み`;
+        element.classList.add("cleared");
+        element.classList.remove("not-cleared");
+    } else {
+        element.textContent = `⬜ ${label}: 未クリア`;
+        element.classList.add("not-cleared");
+        element.classList.remove("cleared");
+    }
 }
 
 function finishGame() {
@@ -311,17 +392,25 @@ function finishGame() {
     const phaseMessage = document.getElementById("phase-message");
     const result = document.getElementById("result");
     const timerBar = document.getElementById("timer-bar");
-    const startButton = document.getElementById("start-button");
 
     answerScreen.classList.add("hidden");
     gameArea.classList.remove("hidden");
 
     gameArea.innerHTML = `<div class="countdown-number">終了</div>`;
-    phaseMessage.textContent = "10問終了！";
-    result.textContent = `最終スコア：${score} / ${totalQuestions}`;
     timerBar.style.width = "0%";
 
-    startButton.disabled = false;
+    if (score === totalQuestions) {
+        setCleared(currentDifficulty);
+        updateHomeClearStatus();
+
+        phaseMessage.textContent = "クリア！";
+        result.textContent = `${currentDifficulty.toUpperCase()} をクリアしました！`;
+    } else {
+        phaseMessage.textContent = "失敗";
+        result.textContent = `正解数 ${score} / ${totalQuestions}。10問全問正解でクリアです。`;
+    }
+
+    document.getElementById("after-game-menu").classList.remove("hidden");
 }
 
 function clearAllTimers() {
@@ -331,3 +420,5 @@ function clearAllTimers() {
     clearTimeout(answerTimeout);
     clearTimeout(nextQuestionTimeout);
 }
+
+updateHomeClearStatus();

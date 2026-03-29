@@ -8,44 +8,86 @@
 </head>
 <body>
     <div id="app">
-        <div id="top-info">
-            <div id="score-board">スコア: 0 / 0</div>
-            <div id="question-board">問題: 0 / 10</div>
-        </div>
 
-        <button id="start-button" onclick="startSession()">スタート</button>
+        <!-- ホーム画面 -->
+        <div id="home-screen">
+            <h1>COUNT UP</h1>
 
-        <div id="timer-container">
-            <div id="timer-bar"></div>
-        </div>
+            <p id="home-description">
+                just count quickly
+            </p>
 
-        <p id="phase-message">スタートを押して始めよう</p>
+            <div id="home-status">
+                <h2>クリア状況</h2>
+                <p id="easy-clear-status">EASY: 未クリア</p>
+                <p id="normal-clear-status">NORMAL: 未クリア</p>
+                <p id="hard-clear-status">HARD: 未クリア</p>
+            </div>
 
-        <div id="game-area"></div>
+            <div id="home-menu">
+                <div id="difficulty-area">
+                    <label for="difficulty-select">難易度:</label>
+                    <select id="difficulty-select">
+                        <option value="easy">EASY</option>
+                        <option value="normal" selected>NORMAL</option>
+                        <option value="hard">HARD</option>
+                    </select>
+                </div>
 
-        <div id="answer-screen" class="hidden">
-            <input type="text" id="answer" placeholder="ここに数字" readonly>
-
-            <div id="keypad">
-                <button onclick="pressNumber('1')">1</button>
-                <button onclick="pressNumber('2')">2</button>
-                <button onclick="pressNumber('3')">3</button>
-
-                <button onclick="pressNumber('4')">4</button>
-                <button onclick="pressNumber('5')">5</button>
-                <button onclick="pressNumber('6')">6</button>
-
-                <button onclick="pressNumber('7')">7</button>
-                <button onclick="pressNumber('8')">8</button>
-                <button onclick="pressNumber('9')">9</button>
-
-                <button onclick="clearAnswer()">C</button>
-                <button onclick="pressNumber('0')">0</button>
-                <button onclick="checkAnswer()">OK</button>
+                <button id="start-button" onclick="startSession()">スタート</button>
             </div>
         </div>
 
-        <p id="result"></p>
+        <!-- ゲーム画面 -->
+        <div id="game-screen" class="hidden">
+            <div id="top-info">
+                <div id="score-board">正解数: 0 / 0</div>
+                <div id="current-difficulty-board">難易度: NORMAL</div>
+                <div id="question-board">問題: 0 / 10</div>
+            </div>
+
+            <div id="game-menu">
+                <button id="home-button" onclick="goHome()">ホームに戻る</button>
+            </div>
+
+            <div id="timer-container">
+                <div id="timer-bar"></div>
+            </div>
+
+            <p id="phase-message"></p>
+
+            <div id="game-area"></div>
+
+            <div id="answer-screen" class="hidden">
+                <input type="text" id="answer" placeholder="ここに数字" readonly>
+
+                <div id="keypad">
+                    <button onclick="pressNumber('1')">1</button>
+                    <button onclick="pressNumber('2')">2</button>
+                    <button onclick="pressNumber('3')">3</button>
+
+                    <button onclick="pressNumber('4')">4</button>
+                    <button onclick="pressNumber('5')">5</button>
+                    <button onclick="pressNumber('6')">6</button>
+
+                    <button onclick="pressNumber('7')">7</button>
+                    <button onclick="pressNumber('8')">8</button>
+                    <button onclick="pressNumber('9')">9</button>
+
+                    <button onclick="clearAnswer()">C</button>
+                    <button onclick="pressNumber('0')">0</button>
+                    <button onclick="checkAnswer()">OK</button>
+                </div>
+            </div>
+
+            <p id="result"></p>
+
+            <div id="after-game-menu" class="hidden">
+                <button id="retry-button" onclick="startSession()">もう一回</button>
+                <button id="after-home-button" onclick="goHome()">ホームへ</button>
+            </div>
+        </div>
+
     </div>
 
     <script src="script.js"></script>
